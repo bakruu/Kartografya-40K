@@ -4,15 +4,16 @@ import vertexShader from '../shaders/stars.vert.glsl?raw';
 import { GALAXY_ARM_SCALE, GALAXY_ARMS, GALAXY_RADIUS, GALAXY_TWIST } from './galaxy';
 
 // Phase 7 ties this to the quality tiers.
-export const BACKGROUND_STAR_COUNT = 6000;
+export const BACKGROUND_STAR_COUNT = 12000;
 
-const ARM_STAR_SHARE = 0.75;
-const ARM_SPREAD = 0.32;
-// Above 1 on purpose: the center saturates, so worlds read as bright beacons among the stars.
-const WORLD_COLOR = [2.6, 2.0, 1.0] as const;
+const BULGE_STAR_SHARE = 0.18;
+const ARM_STAR_SHARE = 0.72;
+const ARM_SPREAD = 0.3;
+const BULGE_RADIUS = 7;
+const WORLD_COLOR = [1.9, 1.7, 1.25] as const;
 const WORLD_SIZE = 0.9;
-const WORLD_MIN_PIXELS = 11;
-const STAR_MIN_PIXELS = 1.4;
+const WORLD_MIN_PIXELS = 15;
+const STAR_MIN_PIXELS = 1.3;
 
 export interface StarPosition {
   x: number;
@@ -41,19 +42,48 @@ function createRandom(seed: number): () => number {
   };
 }
 
-function backgroundStar(random: () => number): StarPosition {
+interface BackgroundStar extends StarPosition {
+  color: [number, number, number];
+  size: number;
+}
+
+function backgroundStar(random: () => number): BackgroundStar {
   const gaussian = () => (random() + random() + random() - 1.5) / 1.5;
-  const r = GALAXY_RADIUS * random() ** 1.5;
-  const angle =
-    random() < ARM_STAR_SHARE
-      ? (Math.floor(random() * GALAXY_ARMS) * 2 * Math.PI) / GALAXY_ARMS +
-        GALAXY_TWIST * Math.log(1 + r / GALAXY_ARM_SCALE) +
-        gaussian() * ARM_SPREAD
-      : random() * 2 * Math.PI;
+  const brightness = 0.4 + 0.6 * random();
+  const kind = random();
+
+  if (kind < BULGE_STAR_SHARE) {
+    // Old, warm stars packed into a flattened ball around the core.
+    const r = BULGE_RADIUS * random() ** 0.8;
+    const angle = random() * 2 * Math.PI;
+    return {
+      x: r * Math.cos(angle),
+      y: gaussian() * 2.4 * (1 - r / BULGE_RADIUS) ** 0.5,
+      z: r * Math.sin(angle),
+      color: [brightness, brightness * 0.78, brightness * 0.52],
+      size: 0.1 + 0.2 * random() ** 3,
+    };
+  }
+
+  const r = GALAXY_RADIUS * random() ** 1.3;
+  const onArm = kind < BULGE_STAR_SHARE + ARM_STAR_SHARE;
+  const angle = onArm
+    ? (Math.floor(random() * GALAXY_ARMS) * 2 * Math.PI) / GALAXY_ARMS +
+      GALAXY_TWIST * Math.log(1 + r / GALAXY_ARM_SCALE) +
+      gaussian() * ARM_SPREAD
+    : random() * 2 * Math.PI;
+  // Young blue-white stars on the arms, yellower ones between them.
+  const blue = onArm ? 0.6 + 0.4 * random() : 0.2 * random();
   return {
     x: r * Math.cos(angle),
-    y: gaussian() * (0.3 + 1.6 * (1 - r / GALAXY_RADIUS)),
+    y: gaussian() * (0.25 + 1.2 * (1 - r / GALAXY_RADIUS)),
     z: r * Math.sin(angle),
+    color: [
+      brightness * (0.95 - 0.25 * blue),
+      brightness * (0.85 - 0.05 * blue),
+      brightness * (0.65 + 0.4 * blue),
+    ],
+    size: 0.1 + (onArm ? 0.34 : 0.2) * random() ** 4,
   };
 }
 
@@ -67,21 +97,16 @@ export function createStars(worlds: readonly StarPosition[]): StarsLayer {
 
   for (let i = 0; i < count; i++) {
     const world = worlds[i];
-    const position = world ?? backgroundStar(random);
-    positions.set([position.x, position.y, position.z], i * 3);
-
     if (world) {
+      positions.set([world.x, world.y, world.z], i * 3);
       colors.set(WORLD_COLOR, i * 3);
       sizes[i] = WORLD_SIZE;
       minPixels[i] = WORLD_MIN_PIXELS;
     } else {
-      const warmth = random();
-      const brightness = 0.45 + 0.55 * random();
-      colors.set(
-        [brightness * (0.75 + 0.25 * warmth), brightness * 0.85, brightness * (1 - 0.3 * warmth)],
-        i * 3,
-      );
-      sizes[i] = 0.12 + 0.28 * random() ** 3;
+      const star = backgroundStar(random);
+      positions.set([star.x, star.y, star.z], i * 3);
+      colors.set(star.color, i * 3);
+      sizes[i] = star.size;
       minPixels[i] = STAR_MIN_PIXELS;
     }
   }
@@ -100,6 +125,7 @@ export function createStars(worlds: readonly StarPosition[]): StarsLayer {
       uPixelRatio: { value: 1 },
       uHovered: { value: -1 },
       uSelected: { value: -1 },
+      uWorldCount: { value: worlds.length },
     },
     transparent: true,
     depthWrite: false,
@@ -108,7 +134,7 @@ export function createStars(worlds: readonly StarPosition[]): StarsLayer {
 
   const object = new Points(geometry, material);
   object.frustumCulled = false;
-  object.renderOrder = 1;
+  object.renderOrder = 2;
 
   return {
     object,

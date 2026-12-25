@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 4321;
+// Not Astro's default 4321, so a running `pnpm dev` is never mistaken for the build under test.
+const port = 4330;
 
 export default defineConfig({
   testDir: 'tests/e2e',

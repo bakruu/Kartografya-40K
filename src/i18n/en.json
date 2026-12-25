@@ -1,5 +1,6 @@
 {
   "site.title": "Kartografya 40K",
+  "site.tagline": "Galactic Atlas",
   "site.description": "An open-source, fan-made interactive 3D map of the Warhammer 40,000 galaxy. Explore worlds and read their dossiers.",
   "og.world-alt": "Kartografya 40K world card for {name}",
   "og.unofficial": "Unofficial fan project",

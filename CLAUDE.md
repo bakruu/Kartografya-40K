@@ -129,7 +129,7 @@ Body = short dossier summary **written in our own words** (max ~250 words). Neve
 
 - Galaxy plane = XZ, Y = thickness (small values). Seen from above: +X = galactic east, +Z = galactic south.
 - Units: 1 unit = 1,000 light years. Galaxy diameter ≈ 100 units, centered on origin.
-- Terra is **not** at origin in the final map — it sits roughly in the Segmentum Solar position relative to the galactic core. Use `(0,0,0)` for Terra only in the initial stub data, and add a TODO.
+- Terra is **not** at the origin: it sits in Segmentum Solar, about 22 units galactic south-west of the core, at `(-8, 0, 20)`. Mars is offset slightly so both markers stay visible.
 - All positions are approximate fan estimates; the UI must say so.
 
 ## 6. Performance rules (non-negotiable)

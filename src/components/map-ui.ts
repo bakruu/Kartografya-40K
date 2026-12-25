@@ -107,6 +107,9 @@ export function startMapUi(): void {
       if (matches) visible += 1;
     }
     searchEmpty.hidden = visible > 0;
+    for (const group of document.querySelectorAll<HTMLElement>('[data-world-group]')) {
+      group.hidden = group.querySelector('li:not([hidden])') === null;
+    }
   });
 
   sidebarToggle.addEventListener('click', () => {

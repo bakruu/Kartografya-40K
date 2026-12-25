@@ -1,31 +1,127 @@
-/* Design tokens. Extended as the UI grows. */
+/* Design tokens: a grimdark palette of iron, parchment, gold and crimson. */
 :root {
   color-scheme: dark;
-  --color-bg: #0a0c12;
-  --color-panel: #11141d;
-  --color-border: #2c3040;
-  --color-text: #e8e6df;
-  --color-text-muted: #a5a39b;
-  --color-accent: #ffd27a;
+  --color-bg: #080706;
+  --color-panel: #15120e;
+  --color-panel-raised: #1d1913;
+  --color-border: #4a3f2c;
+  --color-border-strong: #8a7444;
+  --color-text: #e9dfc7;
+  --color-text-muted: #ab9f85;
+  --color-accent: #d6b25e;
+  --color-accent-bright: #f0d48a;
+  --color-crimson: #a32d22;
+  --color-crimson-bright: #d2513c;
   --space-xs: 0.25rem;
   --space-s: 0.5rem;
   --space-m: 1rem;
   --space-l: 2rem;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Cinzel", "Times New Roman", serif;
+  --font-body: "EB Garamond", Georgia, "Times New Roman", serif;
+  --shadow-deep: 0 12px 40px rgb(0 0 0 / 0.7);
 }
 
 body {
   margin: 0;
-  background: var(--color-bg);
+  background: radial-gradient(ellipse at 50% 0%, #17120d 0%, var(--color-bg) 70%) fixed;
   color: var(--color-text);
   font-family: var(--font-body);
+  font-size: 1.0625rem;
 }
 
 a {
   color: var(--color-accent);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--color-accent-bright);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-bright);
   outline-offset: 2px;
+}
+
+/* A dark iron panel with gold corner brackets. */
+.frame {
+  position: relative;
+  border: 1px solid var(--color-border);
+  background: linear-gradient(180deg, rgb(31 26 20 / 0.97), rgb(13 11 9 / 0.97));
+  box-shadow:
+    inset 0 0 0 3px rgb(0 0 0 / 0.55),
+    inset 0 0 0 4px rgb(214 178 94 / 0.12),
+    var(--shadow-deep);
+}
+
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--color-accent) 0 0) top left / 16px 2px no-repeat,
+    linear-gradient(var(--color-accent) 0 0) top left / 2px 16px no-repeat,
+    linear-gradient(var(--color-accent) 0 0) top right / 16px 2px no-repeat,
+    linear-gradient(var(--color-accent) 0 0) top right / 2px 16px no-repeat,
+    linear-gradient(var(--color-accent) 0 0) bottom left / 16px 2px no-repeat,
+    linear-gradient(var(--color-accent) 0 0) bottom left / 2px 16px no-repeat,
+    linear-gradient(var(--color-accent) 0 0) bottom right / 16px 2px no-repeat,
+    linear-gradient(var(--color-accent) 0 0) bottom right / 2px 16px no-repeat;
+}
+
+/* A thin gold rule with a diamond in the middle. */
+.rule {
+  position: relative;
+  height: 1px;
+  margin: var(--space-m) 0;
+  border: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-border-strong) 20%,
+    var(--color-border-strong) 80%,
+    transparent
+  );
+}
+
+.rule::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: calc(50% - 3.5px);
+  width: 7px;
+  height: 7px;
+  background: var(--color-accent);
+  transform: rotate(45deg);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--color-crimson-bright);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.btn {
+  min-height: 2.75rem;
+  padding: 0 var(--space-m);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #2a231a, #15120e);
+  color: var(--color-accent-bright);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--color-accent);
+  background: linear-gradient(180deg, #382d1f, #1b160f);
 }

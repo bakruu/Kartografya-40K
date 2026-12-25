@@ -8,12 +8,23 @@ interface Props {
 }
 
 const { lang, worlds } = Astro.props;
-const mapWorlds = worlds.map(({ data: { slug, name, position } }) => ({ slug, name, position }));
+// Throne and forge worlds keep their labels when names crowd together.
+const labelPriority: Partial<Record<CollectionEntry<'worlds'>['data']['classification'], number>> =
+  {
+    'throne-world': 2,
+    'forge-world': 1,
+  };
+const mapWorlds = worlds.map(({ data: { slug, name, position, classification } }) => ({
+  slug,
+  name,
+  position,
+  priority: labelPriority[classification] ?? 0,
+}));
 ---
 
 <div class="map">
   <canvas data-galaxy-map data-worlds={JSON.stringify(mapWorlds)} aria-label={t('map.canvas-label', lang)}></canvas>
-  <div class="tooltip" data-map-tooltip hidden></div>
+  <div class="tooltip" data-map-tooltip lang="en" hidden></div>
   <p data-map-fallback class="fallback" hidden>{t('map.unavailable', lang)}</p>
   <noscript><p class="fallback">{t('map.unavailable', lang)}</p></noscript>
 </div>
@@ -30,7 +41,17 @@ const mapWorlds = worlds.map(({ data: { slug, name, position } }) => ({ slug, na
     display: block;
     width: 100%;
     height: 100%;
+    background: #030303;
     touch-action: none;
+  }
+
+  /* A dark vignette frames the map without costing a draw call. */
+  .map::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.65) 100%);
+    pointer-events: none;
   }
 
   canvas[hidden] {
@@ -41,13 +62,61 @@ const mapWorlds = worlds.map(({ data: { slug, name, position } }) => ({ slug, na
     position: absolute;
     top: 0;
     left: 0;
+    z-index: 1;
     padding: var(--space-xs) var(--space-s);
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    background: var(--color-panel);
-    font-size: 0.875rem;
+    border: 1px solid var(--color-border-strong);
+    background: rgb(15 12 9 / 0.92);
+    color: var(--color-accent-bright);
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     white-space: nowrap;
     pointer-events: none;
+  }
+
+  /* World names drawn by src/map/layers/labels.ts. */
+  .map :global(.map-labels) {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .map :global(.map-label) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-shadow:
+      0 0 3px #000,
+      0 0 8px #000;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+    user-select: none;
+  }
+
+  .map :global(.map-label[hidden]) {
+    display: none;
+  }
+
+  .map :global(.map-label[data-state='hovered']) {
+    color: var(--color-accent-bright);
+  }
+
+  .map :global(.map-label[data-state='selected']) {
+    color: var(--color-crimson-bright);
+  }
+
+  .map :global(.map-label:hover) {
+    color: var(--color-accent-bright);
   }
 
   .tooltip[hidden] {

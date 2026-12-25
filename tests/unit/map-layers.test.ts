@@ -39,7 +39,7 @@ describe('stars layer', () => {
     const position = createStars([]).object.geometry.getAttribute('position');
     for (let i = 0; i < position.count; i++) {
       expect(Math.hypot(position.getX(i), position.getZ(i))).toBeLessThanOrEqual(GALAXY_RADIUS);
-      expect(Math.abs(position.getY(i))).toBeLessThanOrEqual(2);
+      expect(Math.abs(position.getY(i))).toBeLessThanOrEqual(2.5);
     }
   });
 

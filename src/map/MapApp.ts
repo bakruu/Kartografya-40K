@@ -3,6 +3,8 @@ import { CAMERA_FOV_RADIANS, createMapCamera } from './camera';
 import type { DebugOverlay } from './debug';
 import { createEventBus, type EventBus, type MapEvents } from './events';
 import { createGalaxy } from './layers/galaxy';
+import { createLabels } from './layers/labels';
+import { createSkybox } from './layers/skybox';
 import { createStars } from './layers/stars';
 import { attachPointerPicking, pickWorld } from './picking';
 import { createRenderer, createRenderLoop } from './renderer';
@@ -11,6 +13,8 @@ export interface MapWorld {
   slug: string;
   name: string;
   position: { x: number; y: number; z: number };
+  /** Higher wins when world labels overlap. */
+  priority?: number;
 }
 
 export interface MapData {
@@ -39,8 +43,12 @@ export function init(canvas: HTMLCanvasElement, data: MapData, options: MapOptio
   const stars = createStars(positions);
   const events = createEventBus<MapEvents>();
 
+  const skybox = createSkybox();
   const scene = new Scene();
-  scene.add(galaxy.object, stars.object);
+  scene.add(skybox.object, galaxy.object, stars.object);
+
+  const labelParent = canvas.parentElement ?? document.body;
+  const labels = createLabels(labelParent, data.worlds, (slug) => events.emit('select', { slug }));
 
   let debug: DebugOverlay | undefined;
   let disposed = false;
@@ -57,7 +65,9 @@ export function init(canvas: HTMLCanvasElement, data: MapData, options: MapOptio
       const flying = mapCamera.updateFly(performance.now());
       // While damping settles, this update emits 'change', which requests the next frame.
       controls.update();
+      skybox.follow(camera.position);
       renderer.render(scene, camera);
+      labels.update(camera, canvas.clientWidth, canvas.clientHeight, hoveredIndex, selectedIndex);
       debug?.frame();
       if (flying) loop.request();
     },
@@ -153,6 +163,8 @@ export function init(canvas: HTMLCanvasElement, data: MapData, options: MapOptio
       mapCamera.dispose();
       galaxy.dispose();
       stars.dispose();
+      skybox.dispose();
+      labels.dispose();
       debug?.dispose();
       renderer.dispose();
     },

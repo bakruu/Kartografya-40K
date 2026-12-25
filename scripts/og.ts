@@ -42,6 +42,30 @@ const worlds: World[] = readdirSync(worldsDir)
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** The site's fonts, inlined as data URIs so the card renders exactly like the site. */
+function inlineFontCss(pkg: string, files: readonly string[]): string {
+  const dir = join(root, 'node_modules/@fontsource', pkg);
+  return files
+    .map((file) =>
+      readFileSync(join(dir, file), 'utf8').replace(
+        /url\(\.\/files\/([^)]+\.woff2)\) format\('woff2'\),\s*url\([^)]+\) format\('woff'\)/g,
+        (_, font: string) =>
+          `url(data:font/woff2;base64,${readFileSync(join(dir, 'files', font)).toString('base64')}) format('woff2')`,
+      ),
+    )
+    .join('\n');
+}
+
+const fontCss = [
+  inlineFontCss('cinzel', ['latin-700.css', 'latin-ext-700.css']),
+  inlineFontCss('eb-garamond', [
+    'latin-400.css',
+    'latin-ext-400.css',
+    'latin-400-italic.css',
+    'latin-ext-400-italic.css',
+  ]),
+].join('\n');
+
 // Galaxy disc on the right of the card. Galactic units: radius 50, +X east, +Z south.
 const DISC = { x: 900, y: 315, radius: 250 };
 
@@ -95,24 +119,40 @@ function card(lang: Lang, title: string, subtitle: string, world?: World): strin
       }px"></div>`
     : '';
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>
+    ${fontCss}
     * { box-sizing: border-box; margin: 0; }
-    body { width: 1200px; height: 630px; overflow: hidden; background: #05060b; color: #e8e6df;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; position: relative; }
+    body { width: 1200px; height: 630px; overflow: hidden; position: relative; color: #e9dfc7;
+      background: radial-gradient(ellipse at 30% 40%, #1a140e 0%, #070605 70%);
+      font-family: "EB Garamond", Georgia, serif; }
+    .border { position: absolute; inset: 22px; border: 2px solid #8a7444;
+      box-shadow: inset 0 0 0 6px #070605, inset 0 0 0 7px rgb(214 178 94 / 0.35); }
+    .border::before { content: ""; position: absolute; inset: -2px; background:
+      linear-gradient(#d6b25e 0 0) top left / 40px 4px no-repeat, linear-gradient(#d6b25e 0 0) top left / 4px 40px no-repeat,
+      linear-gradient(#d6b25e 0 0) top right / 40px 4px no-repeat, linear-gradient(#d6b25e 0 0) top right / 4px 40px no-repeat,
+      linear-gradient(#d6b25e 0 0) bottom left / 40px 4px no-repeat, linear-gradient(#d6b25e 0 0) bottom left / 4px 40px no-repeat,
+      linear-gradient(#d6b25e 0 0) bottom right / 40px 4px no-repeat, linear-gradient(#d6b25e 0 0) bottom right / 4px 40px no-repeat; }
     canvas { position: absolute; left: ${DISC.x - DISC.radius * 1.1}px; top: ${DISC.y - DISC.radius * 1.1}px; }
-    .marker { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
-      background: radial-gradient(circle, #fff 0 18%, #ffd27a 30%, transparent 70%);
-      box-shadow: 0 0 0 3px #05060b, 0 0 0 6px #fff; }
-    .text { position: absolute; left: 72px; top: 0; bottom: 0; width: 600px; display: flex;
-      flex-direction: column; justify-content: center; gap: 20px; }
-    .site { font-size: 30px; font-weight: 600; color: #a5a39b; letter-spacing: 0.02em; }
-    h1 { font-size: ${title.length > 14 ? 76 : 104}px; line-height: 1; color: #ffd27a; }
-    .subtitle { font-size: 34px; line-height: 1.3; white-space: pre-line; }
-    .footer { position: absolute; left: 72px; right: 72px; bottom: 44px; font-size: 22px; color: #a5a39b; }
+    .marker { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%;
+      background: radial-gradient(circle, #fff 0 18%, #f0d48a 32%, transparent 70%);
+      box-shadow: 0 0 0 3px #070605, 0 0 0 6px #d2513c, 0 0 0 9px #070605, 0 0 0 11px #d2513c; }
+    .text { position: absolute; left: 80px; top: 0; bottom: 0; width: 600px; display: flex;
+      flex-direction: column; justify-content: center; gap: 18px; }
+    .site { font-family: "Cinzel", serif; font-size: 26px; font-weight: 700; color: #d6b25e;
+      letter-spacing: 0.16em; text-transform: uppercase; }
+    h1 { font-family: "Cinzel", serif; font-weight: 700; font-size: ${title.length > 14 ? 68 : 96}px;
+      line-height: 1.05; letter-spacing: 0.05em; text-transform: uppercase;
+      background: linear-gradient(180deg, #f0d48a, #d6b25e 55%, #9c7a35); -webkit-background-clip: text; color: transparent; }
+    .rule { width: 360px; height: 2px; background: linear-gradient(90deg, #8a7444, transparent); }
+    .subtitle { font-size: 34px; line-height: 1.3; white-space: pre-line; font-style: italic; }
+    .footer { position: absolute; left: 80px; right: 80px; bottom: 52px; font-size: 22px; color: #ab9f85;
+      font-style: italic; }
   </style></head><body>
+    <div class="border"></div>
     <canvas width="${DISC.radius * 2.2}" height="${DISC.radius * 2.2}"></canvas>${marker}
     <div class="text">
       ${world ? `<div class="site">${label('site.title')}</div>` : ''}
-      <h1>${escapeHtml(title)}</h1>
+      <h1 lang="en">${escapeHtml(title)}</h1>
+      <div class="rule"></div>
       <div class="subtitle">${escapeHtml(subtitle)}</div>
     </div>
     <div class="footer">${label('og.unofficial')} · ${label('og.approximate')}</div>
@@ -128,6 +168,7 @@ async function draw(lang: Lang, name: string, html: string) {
   const dir = join(root, 'public/og', lang);
   mkdirSync(dir, { recursive: true });
   await page.setContent(html);
+  await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: join(dir, `${name}.jpg`), type: 'jpeg', quality: 85 });
   count += 1;
 }

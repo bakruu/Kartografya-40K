@@ -4,9 +4,12 @@ const MAX_PIXEL_RATIO = 2;
 
 export function createRenderer(canvas: HTMLCanvasElement): WebGLRenderer {
   // The scene is soft shaders and round points, so MSAA would cost without visible gain.
-  const renderer = new WebGLRenderer({ canvas, antialias: false });
+  // preserveDrawingBuffer: with render-on-demand the last frame must survive repaints of the page
+  // around it (labels, panels). Without it, mobile WebKit showed a blank canvas once the HTML over
+  // the map changed after a frame. Phase 8's image export needs the kept frame as well.
+  const renderer = new WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
-  renderer.setClearColor(0x05060b);
+  renderer.setClearColor(0x030303);
   return renderer;
 }
 

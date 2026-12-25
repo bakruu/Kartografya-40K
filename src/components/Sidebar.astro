@@ -1,31 +1,47 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { segmentums } from '../content/schemas';
 import { type Lang, t } from '../i18n';
 import { worldPath } from '../seo/paths';
 import SearchBox from './SearchBox.astro';
 
 interface Props {
   lang: Lang;
+  /** Already sorted by name. */
   worlds: CollectionEntry<'worlds'>[];
 }
 
 const { lang, worlds } = Astro.props;
+const groups = segmentums
+  .map((segmentum) => ({
+    segmentum,
+    worlds: worlds.filter(({ data }) => data.segmentum === segmentum),
+  }))
+  .filter((group) => group.worlds.length > 0);
 ---
 
 <nav id="world-sidebar" class="sidebar" data-sidebar aria-label={t('sidebar.label', lang)}>
   <SearchBox lang={lang} />
-  <ul>
-    {
-      worlds.map(({ data }) => (
-        <li>
-          <a href={worldPath(lang, data.slug)} data-world-link={data.slug} data-world-name={data.name}>
-            <span class="name">{data.name}</span>
-            <span class="kind">{t(`classification.${data.classification}`, lang)}</span>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+  {
+    groups.map((group) => (
+      <section class="group" data-world-group>
+        <h2 lang={group.segmentum === 'none' ? lang : 'en'}>
+          {t(`segmentum.${group.segmentum}`, lang)}
+          <span class="count">{group.worlds.length}</span>
+        </h2>
+        <ul>
+          {group.worlds.map(({ data }) => (
+            <li>
+              <a href={worldPath(lang, data.slug)} data-world-link={data.slug} data-world-name={data.name}>
+                <span class="name">{data.name}</span>
+                <span class="kind">{t(`classification.${data.classification}`, lang)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
   <p data-search-empty class="empty" hidden>{t('search.no-results', lang)}</p>
 </nav>
 
@@ -36,51 +52,87 @@ const { lang, worlds } = Astro.props;
     gap: var(--space-m);
     min-height: 0;
     padding: var(--space-m);
-    border-right: 1px solid var(--color-border);
-    background: var(--color-panel);
+    border-right: 1px solid var(--color-border-strong);
+    background:
+      linear-gradient(90deg, transparent calc(100% - 1px), rgb(163 45 34 / 0.5)),
+      linear-gradient(180deg, #17130e, #0d0b08);
     overflow-y: auto;
+    scrollbar-color: var(--color-border-strong) transparent;
+    scrollbar-width: thin;
+  }
+
+  .group[hidden],
+  li[hidden] {
+    display: none;
+  }
+
+  h2 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0 var(--space-xs);
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .count {
+    color: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    letter-spacing: 0;
   }
 
   ul {
     display: grid;
-    gap: var(--space-xs);
+    gap: 2px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  li[hidden] {
-    display: none;
-  }
-
   a {
     display: grid;
-    padding: var(--space-s);
-    border-left: 3px solid transparent;
-    border-radius: 4px;
+    padding: var(--space-xs) var(--space-s);
+    border-left: 2px solid transparent;
     color: var(--color-text);
     text-decoration: none;
   }
 
   a:hover {
-    background: var(--color-border);
+    border-left-color: var(--color-border-strong);
+    background: linear-gradient(90deg, rgb(214 178 94 / 0.12), transparent);
+    color: var(--color-text);
   }
 
   a[aria-current='true'] {
-    border-left-color: var(--color-accent);
-    background: var(--color-border);
-    font-weight: 600;
+    border-left-color: var(--color-crimson-bright);
+    background: linear-gradient(90deg, rgb(163 45 34 / 0.35), transparent);
+  }
+
+  a[aria-current='true'] .name {
+    color: var(--color-accent-bright);
+  }
+
+  .name {
+    font-size: 1.0625rem;
   }
 
   .kind {
     color: var(--color-text-muted);
-    font-size: 0.8125rem;
-    font-weight: 400;
+    font-size: 0.875rem;
+    font-style: italic;
   }
 
   .empty {
     margin: 0;
     color: var(--color-text-muted);
+    font-style: italic;
   }
 
   @media (max-width: 767px) {

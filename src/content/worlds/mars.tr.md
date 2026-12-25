@@ -4,8 +4,8 @@ lang: tr
 name: Mars
 classification: forge-world
 segmentum: solar
-# TODO: Stub position, offset from Terra only so the two stay separately visible (CLAUDE.md §5).
-position: { x: 0.3, y: 0, z: 0 }
+# Same system as Terra; offset only so both markers stay visible.
+position: { x: -7.7, y: 0, z: 20.2 }
 eras:
   m41: { status: active }
   m42: { status: active, side: imperium-sanctus }

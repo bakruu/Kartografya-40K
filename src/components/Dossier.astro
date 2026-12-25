@@ -12,12 +12,14 @@ interface Props {
 const { lang, worlds } = Astro.props;
 ---
 
-<aside class="panel" data-dossier-panel aria-label={t('dossier.label', lang)} hidden>
-  <button type="button" class="close" data-dossier-close aria-label={t('dossier.close', lang)}>×</button>
+<aside class="panel frame" data-dossier-panel aria-label={t('dossier.label', lang)} hidden>
+  <button type="button" class="close btn" data-dossier-close aria-label={t('dossier.close', lang)}>×</button>
   {
     worlds.map((world) => (
       <article data-dossier={world.data.slug} hidden>
-        <h2>{world.data.name}</h2>
+        <p class="eyebrow">{t(`classification.${world.data.classification}`, lang)}</p>
+        <h2 lang="en">{world.data.name}</h2>
+        <hr class="rule" />
         <WorldDossier lang={lang} world={world} />
         <a class="page-link" href={worldPath(lang, world.data.slug)}>
           {t('dossier.open-page', lang)}
@@ -30,17 +32,18 @@ const { lang, worlds } = Astro.props;
 <style>
   .panel {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
+    top: var(--space-m);
+    right: var(--space-m);
+    bottom: var(--space-m);
     z-index: 1;
     box-sizing: border-box;
     /* Stops short of the middle of the map, where a flight leaves the selected world. */
-    width: min(24rem, 45%);
-    padding: var(--space-m);
-    border-left: 1px solid var(--color-border);
-    background: var(--color-panel);
+    width: min(26rem, 44%);
+    padding: var(--space-l) var(--space-m) var(--space-m);
+    overflow-x: hidden;
     overflow-y: auto;
+    scrollbar-color: var(--color-border-strong) transparent;
+    scrollbar-width: thin;
   }
 
   .panel[hidden],
@@ -49,37 +52,51 @@ const { lang, worlds } = Astro.props;
   }
 
   .close {
-    float: right;
+    position: absolute;
+    top: var(--space-s);
+    right: var(--space-s);
     width: 2.75rem;
-    height: 2.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    background: transparent;
-    color: var(--color-text);
+    padding: 0;
+    font-family: var(--font-body);
     font-size: 1.5rem;
     line-height: 1;
-    cursor: pointer;
   }
 
   h2 {
-    margin: 0 0 var(--space-m);
-    color: var(--color-accent);
+    margin: var(--space-xs) 0 0;
+    color: var(--color-accent-bright);
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.1;
+    text-shadow: 0 2px 12px rgb(0 0 0 / 0.8);
   }
 
   .page-link {
     display: inline-block;
     margin-top: var(--space-s);
-    font-size: 0.875rem;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
   }
 
   @media (max-width: 1023px) {
     .panel {
       top: auto;
+      right: 0;
+      bottom: 0;
       left: 0;
       width: 100%;
       max-height: 42%;
-      border-top: 1px solid var(--color-border);
-      border-left: 0;
+      padding-top: var(--space-m);
+    }
+
+    h2 {
+      font-size: 1.5rem;
     }
   }
 </style>

@@ -37,9 +37,11 @@ const showOnMap = `${mapPath(lang)}?world=${data.slug}`;
 >
   <SiteHeader lang={lang} otherLangHref={paths[otherLang]} />
   <main>
-    <article>
-      <h1>{data.name}</h1>
-      <a class="map-link" href={showOnMap}>{t('world.show-on-map', lang)}</a>
+    <article class="frame">
+      <p class="eyebrow">{t(`classification.${data.classification}`, lang)}</p>
+      <h1 lang="en">{data.name}</h1>
+      <a class="map-link btn" href={showOnMap}>{t('world.show-on-map', lang)}</a>
+      <hr class="rule" />
       <WorldDossier lang={lang} world={world} />
     </article>
   </main>
@@ -52,22 +54,40 @@ const showOnMap = `${mapPath(lang)}?world=${data.slug}`;
   }
 
   article {
-    max-width: 42rem;
+    box-sizing: border-box;
+    max-width: 44rem;
     margin: 0 auto;
+    padding: var(--space-l);
   }
 
   h1 {
-    margin: 0 0 var(--space-s);
-    color: var(--color-accent);
-    font-size: 2.25rem;
+    margin: var(--space-xs) 0 var(--space-m);
+    color: var(--color-accent-bright);
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.05;
   }
 
   .map-link {
-    display: inline-block;
-    margin-bottom: var(--space-m);
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
   }
 
   article :global(.summary) {
-    font-size: 1.0625rem;
+    font-size: 1.1875rem;
+  }
+
+  @media (max-width: 600px) {
+    main {
+      padding: var(--space-m) var(--space-s);
+    }
+
+    article {
+      padding: var(--space-l) var(--space-m);
+    }
   }
 </style>

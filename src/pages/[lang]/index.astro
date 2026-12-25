@@ -29,7 +29,7 @@ const worlds = (await getCollection('worlds', ({ data }) => data.lang === lang))
   imageAlt={t('site.description', lang)}
 >
   <SiteHeader lang={lang} otherLangHref={paths[otherLang]} titleIsHeading>
-    <button type="button" class="toggle" data-sidebar-toggle aria-expanded="false" aria-controls="world-sidebar">
+    <button type="button" class="toggle btn" data-sidebar-toggle aria-expanded="false" aria-controls="world-sidebar">
       {t('sidebar.toggle', lang)}
     </button>
   </SiteHeader>
@@ -66,20 +66,12 @@ const worlds = (await getCollection('worlds', ({ data }) => data.lang === lang))
 
   .toggle {
     display: none;
-    min-height: 2.75rem;
-    padding: 0 var(--space-m);
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    background: transparent;
-    color: var(--color-text);
-    font: inherit;
-    cursor: pointer;
   }
 
   main {
     position: relative;
     display: grid;
-    grid-template-columns: 18rem minmax(0, 1fr);
+    grid-template-columns: 19rem minmax(0, 1fr);
     flex: 1;
     min-height: 0;
   }

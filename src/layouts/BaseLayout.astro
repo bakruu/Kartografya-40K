@@ -1,6 +1,14 @@
 ---
 import { type Lang, languages, ogLocales, t } from '../i18n';
 import type { PagePaths } from '../seo/paths';
+import '@fontsource/cinzel/latin-700.css';
+import '@fontsource/cinzel/latin-ext-700.css';
+import '@fontsource/eb-garamond/latin-400.css';
+import '@fontsource/eb-garamond/latin-ext-400.css';
+import '@fontsource/eb-garamond/latin-400-italic.css';
+import '@fontsource/eb-garamond/latin-ext-400-italic.css';
+import '@fontsource/eb-garamond/latin-600.css';
+import '@fontsource/eb-garamond/latin-ext-600.css';
 import '../styles/tokens.css';
 
 interface Props {
@@ -57,8 +65,12 @@ const otherLangs = languages.filter((other) => other !== lang);
 
 <style>
   footer {
-    padding: var(--space-m);
+    padding: var(--space-s) var(--space-m);
+    border-top: 1px solid var(--color-border);
+    background: #0b0907;
     color: var(--color-text-muted);
+    font-style: italic;
+    line-height: 1.35;
   }
 
   @media (max-width: 767px) {

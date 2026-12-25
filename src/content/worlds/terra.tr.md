@@ -4,8 +4,8 @@ lang: tr
 name: Terra
 classification: throne-world
 segmentum: solar
-# TODO: Stub position. Move Terra to its Segmentum Solar spot once final positions are agreed (CLAUDE.md §5).
-position: { x: 0, y: 0, z: 0 }
+# Approximate: in Segmentum Solar, about 22,000 light years galactic south-west of the core.
+position: { x: -8, y: 0, z: 20 }
 eras:
   m41: { status: active }
   m42: { status: active, side: imperium-sanctus }

@@ -15,20 +15,31 @@ const side = data.eras.m42.side === 'n/a' ? null : t(`side.${data.eras.m42.side}
 ---
 
 <dl>
-  <dt>{t('dossier.classification', lang)}</dt>
-  <dd>{t(`classification.${data.classification}`, lang)}</dd>
-  <dt>{t('dossier.segmentum', lang)}</dt>
-  <dd>{t(`segmentum.${data.segmentum}`, lang)}</dd>
-  <dt>{t('dossier.era-m41', lang)}</dt>
-  <dd>{t(`status.${data.eras.m41.status}`, lang)}</dd>
-  <dt>{t('dossier.era-m42', lang)}</dt>
-  <dd>
-    {t(`status.${data.eras.m42.status}`, lang)}
-    {side && ` · ${side}`}
-  </dd>
-  <dt>{t('dossier.factions', lang)}</dt>
-  <dd>{data.factions.map((faction) => t(`faction.${faction}`, lang)).join(', ')}</dd>
+  <div>
+    <dt>{t('dossier.classification', lang)}</dt>
+    <dd>{t(`classification.${data.classification}`, lang)}</dd>
+  </div>
+  <div>
+    <dt>{t('dossier.segmentum', lang)}</dt>
+    <dd>{t(`segmentum.${data.segmentum}`, lang)}</dd>
+  </div>
+  <div>
+    <dt>{t('dossier.era-m41', lang)}</dt>
+    <dd>{t(`status.${data.eras.m41.status}`, lang)}</dd>
+  </div>
+  <div>
+    <dt>{t('dossier.era-m42', lang)}</dt>
+    <dd>
+      {t(`status.${data.eras.m42.status}`, lang)}
+      {side && ` · ${side}`}
+    </dd>
+  </div>
+  <div class="wide">
+    <dt>{t('dossier.factions', lang)}</dt>
+    <dd>{data.factions.map((faction) => t(`faction.${faction}`, lang)).join(', ')}</dd>
+  </div>
 </dl>
+<hr class="rule" />
 <div class="summary">
   <Content />
 </div>
@@ -39,21 +50,21 @@ const side = data.eras.m42.side === 'n/a' ? null : t(`side.${data.eras.m42.side}
 {data.approximate && <p class="note">{t('dossier.approximate', lang)}</p>}
 
 <style>
-  h3 {
-    margin: var(--space-m) 0 var(--space-xs);
-    font-size: 0.875rem;
-  }
-
   dl {
     display: grid;
-    gap: var(--space-xs);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-s) var(--space-m);
     margin: 0;
-    font-size: 0.875rem;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
   }
 
   dt {
-    margin-top: var(--space-xs);
     color: var(--color-text-muted);
+    font-size: 0.875rem;
+    font-style: italic;
   }
 
   dd {
@@ -61,17 +72,43 @@ const side = data.eras.m42.side === 'n/a' ? null : t(`side.${data.eras.m42.side}
   }
 
   .summary {
-    line-height: 1.5;
+    line-height: 1.6;
+  }
+
+  .summary :global(p) {
+    margin: 0 0 var(--space-s);
+  }
+
+  .summary :global(p:first-child::first-letter) {
+    float: left;
+    margin: 0.06em 0.1em 0 0;
+    color: var(--color-crimson-bright);
+    font-family: var(--font-display);
+    font-size: 3.1em;
+    font-weight: 700;
+    line-height: 0.85;
+  }
+
+  h3 {
+    margin: var(--space-m) 0 var(--space-xs);
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
 
   ul {
     margin: 0;
     padding-left: var(--space-m);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
+    font-style: italic;
   }
 
   .note {
+    margin-bottom: 0;
     color: var(--color-text-muted);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
+    font-style: italic;
   }
 </style>
