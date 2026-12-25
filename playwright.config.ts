@@ -7,6 +7,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
+  // The planet close-up is heavy on the software GPU test browsers use; too many at once starve it.
+  workers: 6,
   use: {
     baseURL: `http://localhost:${port}`,
   },

@@ -8,6 +8,7 @@ position: { x: 40, y: -0.4, z: 14 }
 eras:
   m41: { status: active }
   m42: { status: active, side: imperium-sanctus }
+appearance: { planet: temperate, seed: 128 }
 tags: [imperium, ultramar]
 factions: [imperium, ultramarines]
 sources:

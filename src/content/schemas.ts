@@ -33,6 +33,19 @@ export const factions = [
   'blood-angels',
 ] as const;
 
+/** How a world's planet is drawn in the close-up view. Visual only; not shown as text. */
+export const planetTypes = [
+  'hive',
+  'forge',
+  'temperate',
+  'desert',
+  'ice',
+  'ocean',
+  'jungle',
+  'barren',
+  'volcanic',
+] as const;
+
 const kebabCase = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 
 export const worldSchema = z.strictObject({
@@ -50,6 +63,11 @@ export const worldSchema = z.strictObject({
   eras: z.strictObject({
     m41: z.strictObject({ status: z.enum(worldStatuses) }),
     m42: z.strictObject({ status: z.enum(worldStatuses), side: z.enum(riftSides) }),
+  }),
+  appearance: z.strictObject({
+    planet: z.enum(planetTypes),
+    /** Changes the generated terrain, so two worlds of one type still look different. */
+    seed: z.number().int().min(0).max(999),
   }),
   tags: z.array(kebabCase),
   factions: z.array(z.enum(factions)).min(1),

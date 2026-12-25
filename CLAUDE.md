@@ -72,6 +72,7 @@ Inspiration: cartographia40k.com. **Do not copy its code, data, text or assets.*
 │  │  │  ├─ routes.ts
 │  │  │  ├─ labels.ts        # HTML/CSS2D or SDF text, LOD-based
 │  │  │  └─ segmentums.ts
+│  │  ├─ planet/             # close-up view: PlanetView.ts, presets.ts (one per planet type)
 │  │  ├─ shaders/            # .glsl files
 │  │  ├─ picking.ts          # raycast / GPU picking
 │  │  ├─ quality.ts          # auto quality tiers (low/medium/high)
@@ -113,6 +114,7 @@ position: { x: 0, y: 0, z: 0 }  # galactic units, see §5. Same in both language
 eras:
   m41: { status: active }       # active | destroyed | lost | contested | warp-rift
   m42: { status: active, side: imperium-sanctus }  # imperium-sanctus | imperium-nihilus | n/a
+appearance: { planet: hive, seed: 11 }  # close-up look: hive | forge | temperate | desert | ice | ocean | jungle | barren | volcanic; seed 0–999
 tags: [imperium, solar]
 factions: [imperium]
 sources:                        # where the lore comes from (book/codex names), no copied text
@@ -134,7 +136,7 @@ Body = short dossier summary **written in our own words** (max ~250 words). Neve
 
 ## 6. Performance rules (non-negotiable)
 
-1. **Render on demand.** Render only when: camera moves, an animation is running, hover/selection changes, or the window resizes. Idle = 0 frames. Verify with the FPS counter showing 0 when idle.
+1. **Render on demand.** Render only when: camera moves, an animation is running, hover/selection changes, or the window resizes. Idle = 0 frames. Verify with the FPS counter showing 0 when idle. The planet close-up counts as a running animation while it is open (the planet turns); it stops when the user returns to the galaxy, and with `prefers-reduced-motion` it does not move at all. Its noise is baked into textures once per world, so each frame stays cheap.
 2. **One draw call for stars** (InstancedMesh or Points with per-instance attributes). No one-Mesh-per-world.
 3. **DPR cap:** `renderer.setPixelRatio(Math.min(devicePixelRatio, 2))`, low tier caps at 1.
 4. **Effects = shaders**, not huge images. Nebula, rift, glow → fragment shaders. Textures (if any) are KTX2, ≤ 1024px.

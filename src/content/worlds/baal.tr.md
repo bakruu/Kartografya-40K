@@ -8,6 +8,7 @@ position: { x: 24, y: 0.3, z: -6 }
 eras:
   m41: { status: active }
   m42: { status: active, side: imperium-nihilus }
+appearance: { planet: desert, seed: 207 }
 tags: [imperium, red-scar]
 factions: [imperium, blood-angels]
 sources:

@@ -1,8 +1,12 @@
+export type MapView = 'galaxy' | 'planet';
+
 export type MapEvents = {
   /** The user clicked a world, or empty space (slug is null). */
   select: { slug: string | null };
   /** The pointer moved onto or off a world. x and y are in CSS pixels, relative to the canvas. */
   hover: { slug: string | null; x: number; y: number };
+  /** The map switched between the galaxy and a world's close-up. */
+  view: { view: MapView; slug: string | null };
 };
 
 export interface EventBus<Events extends Record<string, unknown>> {

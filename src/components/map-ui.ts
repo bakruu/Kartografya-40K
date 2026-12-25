@@ -26,6 +26,13 @@ export function startMapUi(): void {
   const closeButton = required<HTMLButtonElement>('[data-dossier-close]');
   const announcer = required<HTMLElement>('[data-map-announcer]');
   const langSwitch = required<HTMLAnchorElement>('[data-lang-switch]');
+  const backButton = required<HTMLButtonElement>('[data-map-back]');
+  const planetTitle = required<HTMLElement>('[data-planet-title]');
+  const planetKind = required<HTMLElement>('[data-planet-kind]');
+  const planetName = required<HTMLElement>('[data-planet-name]');
+  const classifications: Record<string, string> = JSON.parse(
+    planetTitle.dataset.classifications ?? '{}',
+  );
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-world-link]')];
   const dossiers = [...document.querySelectorAll<HTMLElement>('[data-dossier]')];
 
@@ -36,6 +43,25 @@ export function startMapUi(): void {
 
   let map: MapApp | null = null;
   let current: string | null = null;
+  let inCloseUp = false;
+
+  /** Tells the map how much of it the dossier covers, so the world stays in clear view. */
+  const syncFocusInset = () => {
+    if (!map) return;
+    if (panel.hidden) {
+      map.setFocusInset({ right: 0, bottom: 0 });
+      return;
+    }
+    const stage = canvas.getBoundingClientRect();
+    const box = panel.getBoundingClientRect();
+    const besideMap = box.left > stage.left + stage.width / 2;
+    map.setFocusInset(
+      besideMap
+        ? { right: Math.max(0, stage.right - box.left), bottom: 0 }
+        : { right: 0, bottom: Math.max(0, stage.bottom - box.top) },
+    );
+  };
+  new ResizeObserver(syncFocusInset).observe(panel);
 
   const setSidebarOpen = (open: boolean) => {
     sidebar.toggleAttribute('data-open', open);
@@ -65,6 +91,7 @@ export function startMapUi(): void {
     }
     const template = slug ? announcer.dataset.selected : announcer.dataset.cleared;
     announcer.textContent = (template ?? '').replace('{name}', slug ? nameOf(slug) : '');
+    syncFocusInset();
   };
 
   /** A user choice: updates the page, adds a history entry and tells the map. */
@@ -124,8 +151,13 @@ export function startMapUi(): void {
 
   closeButton.addEventListener('click', closeDossier);
 
+  backButton.addEventListener('click', () => map?.showGalaxy());
+
+  // Escape steps back one level: from the close-up to the galaxy, then closes the dossier.
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && current !== null) closeDossier();
+    if (event.key !== 'Escape') return;
+    if (inCloseUp) map?.showGalaxy();
+    else if (current !== null) closeDossier();
   });
 
   window.addEventListener('popstate', () => readUrl({ instant: false }));
@@ -143,7 +175,18 @@ export function startMapUi(): void {
         tooltip.textContent = nameOf(slug);
         tooltip.style.transform = `translate(${x + TOOLTIP_OFFSET}px, ${y + TOOLTIP_OFFSET}px)`;
       });
+      app.on('view', ({ view, slug }) => {
+        inCloseUp = view === 'planet';
+        backButton.hidden = !inCloseUp;
+        planetTitle.hidden = !inCloseUp || slug === null;
+        tooltip.hidden = true;
+        if (slug) {
+          planetName.textContent = nameOf(slug);
+          planetKind.textContent = classifications[slug] ?? '';
+        }
+      });
       map = app;
+      syncFocusInset();
       if (current) app.select(current, { instant: true });
       canvas.dataset.state = 'ready';
     } catch (error) {

@@ -14,17 +14,26 @@ const labelPriority: Partial<Record<CollectionEntry<'worlds'>['data']['classific
     'throne-world': 2,
     'forge-world': 1,
   };
-const mapWorlds = worlds.map(({ data: { slug, name, position, classification } }) => ({
+const mapWorlds = worlds.map(({ data: { slug, name, position, classification, appearance } }) => ({
   slug,
   name,
   position,
   priority: labelPriority[classification] ?? 0,
+  appearance,
 }));
+const classificationOf = Object.fromEntries(
+  worlds.map(({ data }) => [data.slug, t(`classification.${data.classification}`, lang)]),
+);
 ---
 
 <div class="map">
   <canvas data-galaxy-map data-worlds={JSON.stringify(mapWorlds)} aria-label={t('map.canvas-label', lang)}></canvas>
   <div class="tooltip" data-map-tooltip lang="en" hidden></div>
+  <button type="button" class="back btn" data-map-back hidden>← {t('map.back-to-galaxy', lang)}</button>
+  <div class="planet-title" data-planet-title data-classifications={JSON.stringify(classificationOf)} hidden>
+    <p class="eyebrow" data-planet-kind></p>
+    <p class="planet-name" data-planet-name lang="en"></p>
+  </div>
   <p data-map-fallback class="fallback" hidden>{t('map.unavailable', lang)}</p>
   <noscript><p class="fallback">{t('map.unavailable', lang)}</p></noscript>
 </div>
@@ -121,6 +130,47 @@ const mapWorlds = worlds.map(({ data: { slug, name, position, classification } }
 
   .tooltip[hidden] {
     display: none;
+  }
+
+  .back {
+    position: absolute;
+    top: var(--space-m);
+    left: var(--space-m);
+    z-index: 2;
+  }
+
+  .back[hidden],
+  .planet-title[hidden] {
+    display: none;
+  }
+
+  .planet-title {
+    position: absolute;
+    bottom: var(--space-l);
+    left: var(--space-l);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .planet-name {
+    margin: var(--space-xs) 0 0;
+    background: linear-gradient(180deg, var(--color-accent-bright), var(--color-accent) 60%, #9c7a35);
+    background-clip: text;
+    color: transparent;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    text-transform: uppercase;
+    filter: drop-shadow(0 3px 10px rgb(0 0 0 / 0.9));
+  }
+
+  /* On narrower screens the dossier already names the world, and space is short. */
+  @media (max-width: 1023px) {
+    .planet-title {
+      display: none;
+    }
   }
 
   .fallback {

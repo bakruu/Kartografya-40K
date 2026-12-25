@@ -85,6 +85,7 @@ describe('worldSchema', () => {
       m41: { status: 'active' },
       m42: { status: 'lost', side: 'n/a' },
     },
+    appearance: { planet: 'barren', seed: 1 },
     tags: [],
     factions: ['imperium'],
     sources: ['A book'],
@@ -104,6 +105,7 @@ describe('worldSchema', () => {
     ['an unknown status', { eras: { m41: { status: 'fine' }, m42: valid.eras.m42 } }],
     ['an M42 era without a side', { eras: { m41: valid.eras.m41, m42: { status: 'active' } } }],
     ['an unknown faction', { factions: ['squats'] }],
+    ['an unknown planet type', { appearance: { planet: 'gas-giant', seed: 1 } }],
     ['no sources', { sources: [] }],
     ['an unknown field', { typo: true }],
   ])('rejects %s', (_label, change) => {

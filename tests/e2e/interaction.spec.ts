@@ -1,10 +1,12 @@
 import { expect, type Page, test } from '@playwright/test';
 import {
+  brightnessAt,
   chooseWorld,
   countAnimationFrames,
   framesSoFar,
   openWorldList,
   waitForMap,
+  waitForView,
   waitUntilIdle,
 } from './helpers';
 
@@ -35,19 +37,37 @@ test.describe('world selection', () => {
     await expect(page.locator('[data-map-announcer]')).toHaveText('Cadia selected');
   });
 
-  test('flies to the world, then returns to idle', async ({ page }) => {
+  test('flies to the world and opens its close-up, which keeps turning', async ({ page }) => {
     await waitUntilIdle(page);
-    const before = await framesSoFar(page);
     await chooseWorld(page, 'macragge');
-    await expect.poll(() => framesSoFar(page)).toBeGreaterThan(before + 5);
+    await waitForView(page, 'planet');
+    await expect(page.locator('[data-map-back]')).toBeVisible();
+    await expect(page.locator('[data-planet-name]')).toHaveText('Macragge');
+
+    // Test browsers draw on a software GPU, so only ask that frames keep coming.
+    const before = await framesSoFar(page);
+    await expect.poll(() => framesSoFar(page), { timeout: 8000 }).toBeGreaterThan(before + 3);
+  });
+
+  test('the back button returns to the galaxy, which goes idle again', async ({ page }) => {
+    await chooseWorld(page, 'baal');
+    await waitForView(page, 'planet');
+    await page.locator('[data-map-back]').click();
+    await waitForView(page, 'galaxy');
+    await expect(page.locator('[data-map-back]')).toBeHidden();
+    await expect(dossier(page, 'baal')).toBeVisible();
     await waitUntilIdle(page);
   });
 
   test('a world at the center of the view can be hovered and clicked', async ({ page }) => {
     await chooseWorld(page, 'cadia');
-    await waitUntilIdle(page);
+    await waitForView(page, 'planet');
+    // The first Escape leaves the close-up, the second closes the dossier.
+    await page.keyboard.press('Escape');
+    await waitForView(page, 'galaxy');
     await page.keyboard.press('Escape');
     await expect(dossier(page, 'cadia')).toBeHidden();
+    await waitUntilIdle(page);
 
     // The flight left Cadia in the middle of the canvas.
     const center = await canvasCenter(page);
@@ -62,6 +82,9 @@ test.describe('world selection', () => {
 
   test('clicking empty space clears the selection', async ({ page }) => {
     await chooseWorld(page, 'cadia');
+    await waitForView(page, 'planet');
+    await page.locator('[data-map-back]').click();
+    await waitForView(page, 'galaxy');
     await waitUntilIdle(page);
     const box = await page.locator('canvas[data-galaxy-map]').boundingBox();
     if (!box) throw new Error('canvas has no size');
@@ -72,6 +95,9 @@ test.describe('world selection', () => {
 
   test('a drag does not count as a click', async ({ page }) => {
     await chooseWorld(page, 'cadia');
+    await waitForView(page, 'planet');
+    await page.locator('[data-map-back]').click();
+    await waitForView(page, 'galaxy');
     await waitUntilIdle(page);
     const box = await page.locator('canvas[data-galaxy-map]').boundingBox();
     if (!box) throw new Error('canvas has no size');
@@ -89,9 +115,21 @@ test.describe('world selection', () => {
     await expect(page).toHaveURL(/\/en\/$/);
 
     await chooseWorld(page, 'mars');
+    await waitForView(page, 'planet');
+    await page.keyboard.press('Escape');
+    await waitForView(page, 'galaxy');
+    await expect(dossier(page, 'mars')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dossier(page, 'mars')).toBeHidden();
     await expect(page.locator('[data-map-announcer]')).toHaveText('Selection cleared');
+  });
+
+  test('closing the dossier from the close-up returns to the galaxy', async ({ page }) => {
+    await chooseWorld(page, 'terra');
+    await waitForView(page, 'planet');
+    await page.locator('[data-dossier-close]').click();
+    await waitForView(page, 'galaxy');
+    await expect(dossier(page, 'terra')).toBeHidden();
   });
 
   test('back and forward follow the selection', async ({ page }) => {
@@ -160,22 +198,43 @@ test.describe('dossier panel', () => {
     [1024, 768],
     [1280, 800],
   ] as const) {
-    test(`leaves the selected world visible at ${width}x${height}`, async ({ page }) => {
+    test(`leaves the planet in view beside it at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto('/en/?world=cadia');
       await waitForMap(page);
+      await waitForView(page, 'planet');
 
-      const center = await canvasCenter(page);
+      // The map centers the planet in the part of the canvas the panel leaves free.
+      const canvas = await page.locator('canvas[data-galaxy-map]').boundingBox();
       const panel = await page.locator('[data-dossier-panel]').boundingBox();
-      if (!panel) throw new Error('panel has no size');
-      const coversCenter =
-        center.x >= panel.x &&
-        center.x <= panel.x + panel.width &&
-        center.y >= panel.y &&
-        center.y <= panel.y + panel.height;
-      expect(coversCenter).toBe(false);
+      if (!canvas || !panel) throw new Error('missing box');
+      const beside = panel.x > canvas.x + canvas.width / 2;
+      const free = beside
+        ? { x: canvas.x + (panel.x - canvas.x) / 2, y: canvas.y + canvas.height / 2 }
+        : { x: canvas.x + canvas.width / 2, y: canvas.y + (panel.y - canvas.y) / 2 };
+
+      const coversFree =
+        free.x >= panel.x &&
+        free.x <= panel.x + panel.width &&
+        free.y >= panel.y &&
+        free.y <= panel.y + panel.height;
+      expect(coversFree).toBe(false);
+      expect(await brightnessAt(page, free.x, free.y)).toBeGreaterThan(40);
     });
   }
+});
+
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('the close-up appears at once and stays still', async ({ page }) => {
+    await countAnimationFrames(page);
+    await page.goto('/en/');
+    await waitForMap(page);
+    await chooseWorld(page, 'mars');
+    await expect(page.locator('canvas[data-galaxy-map]')).toHaveAttribute('data-view', 'planet');
+    await waitUntilIdle(page);
+  });
 });
 
 test('worlds stay reachable without WebGL', async ({ page }) => {

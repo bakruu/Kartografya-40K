@@ -9,6 +9,7 @@ position: { x: -7.7, y: 0, z: 20.2 }
 eras:
   m41: { status: active }
   m42: { status: active, side: imperium-sanctus }
+appearance: { planet: forge, seed: 42 }
 tags: [imperium, solar]
 factions: [imperium, adeptus-mechanicus]
 sources:

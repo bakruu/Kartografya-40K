@@ -8,6 +8,7 @@ position: { x: -14, y: 0.5, z: -26 }
 eras:
   m41: { status: active }
   m42: { status: destroyed, side: n/a }
+appearance: { planet: temperate, seed: 73 }
 tags: [imperium, cadian-gate]
 factions: [imperium, astra-militarum]
 sources:
