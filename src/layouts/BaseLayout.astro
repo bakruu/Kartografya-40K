@@ -1,12 +1,25 @@
 ---
-import { type Lang, t } from '../i18n';
+import { type Lang, languages, ogLocales, t } from '../i18n';
+import type { PagePaths } from '../seo/paths';
 import '../styles/tokens.css';
 
 interface Props {
   lang: Lang;
+  /** Full page title; the site name alone for the home page. */
+  title: string;
+  description: string;
+  /** This page's path in every language, for canonical and hreflang links. */
+  paths: PagePaths;
+  /** Absolute path of the social card image. */
+  image: string;
+  imageAlt: string;
 }
 
-const { lang } = Astro.props;
+const { lang, title, description, paths, image, imageAlt } = Astro.props;
+const site = Astro.site ?? Astro.url;
+const absolute = (path: string) => new URL(path, site).href;
+const canonical = absolute(paths[lang]);
+const otherLangs = languages.filter((other) => other !== lang);
 ---
 
 <!doctype html>
@@ -14,7 +27,25 @@ const { lang } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{t('site.title', lang)}</title>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {languages.map((other) => <link rel="alternate" hreflang={other} href={absolute(paths[other])} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute(paths.tr)} />
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t('site.title', lang)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absolute(image)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:locale" content={ogLocales[lang]} />
+    {otherLangs.map((other) => <meta property="og:locale:alternate" content={ogLocales[other]} />)}
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <slot />

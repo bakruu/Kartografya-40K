@@ -1,5 +1,11 @@
 {
   "site.title": "Kartografya 40K",
+  "site.description": "An open-source, fan-made interactive 3D map of the Warhammer 40,000 galaxy. Explore worlds and read their dossiers.",
+  "og.world-alt": "Kartografya 40K world card for {name}",
+  "og.unofficial": "Unofficial fan project",
+  "og.approximate": "Positions are approximate fan estimates",
+  "world.show-on-map": "Show on map",
+  "dossier.open-page": "Open dossier page",
   "map.canvas-label": "Interactive 3D map of the Warhammer 40,000 galaxy",
   "map.unavailable": "The map could not start in this browser. It needs WebGL and JavaScript.",
   "map.announce-selected": "{name} selected",

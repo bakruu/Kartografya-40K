@@ -1,5 +1,11 @@
 {
   "site.title": "Kartografya 40K",
+  "site.description": "Warhammer 40,000 galaksisinin açık kaynaklı, hayran yapımı interaktif 3B haritası. Dünyaları keşfet, dosyalarını oku.",
+  "og.world-alt": "{name} için Kartografya 40K dünya kartı",
+  "og.unofficial": "Resmî olmayan hayran projesi",
+  "og.approximate": "Konumlar yaklaşık, hayran tahminleridir",
+  "world.show-on-map": "Haritada göster",
+  "dossier.open-page": "Dosya sayfasını aç",
   "map.canvas-label": "Warhammer 40,000 galaksisinin interaktif 3B haritası",
   "map.unavailable": "Harita bu tarayıcıda açılamadı. Haritayı görmek için WebGL ve JavaScript gerekir.",
   "map.announce-selected": "{name} seçildi",

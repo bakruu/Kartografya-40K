@@ -16,7 +16,8 @@
     "lint:fix": "biome check --write .",
     "typecheck": "astro check && tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "og": "node scripts/og.ts"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

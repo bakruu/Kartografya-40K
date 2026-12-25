@@ -1,0 +1,77 @@
+---
+import { type CollectionEntry, render } from 'astro:content';
+import { type Lang, t } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  world: CollectionEntry<'worlds'>;
+}
+
+/** A world's facts, summary and sources. The caller supplies the heading. */
+const { lang, world } = Astro.props;
+const { data } = world;
+const { Content } = await render(world);
+const side = data.eras.m42.side === 'n/a' ? null : t(`side.${data.eras.m42.side}`, lang);
+---
+
+<dl>
+  <dt>{t('dossier.classification', lang)}</dt>
+  <dd>{t(`classification.${data.classification}`, lang)}</dd>
+  <dt>{t('dossier.segmentum', lang)}</dt>
+  <dd>{t(`segmentum.${data.segmentum}`, lang)}</dd>
+  <dt>{t('dossier.era-m41', lang)}</dt>
+  <dd>{t(`status.${data.eras.m41.status}`, lang)}</dd>
+  <dt>{t('dossier.era-m42', lang)}</dt>
+  <dd>
+    {t(`status.${data.eras.m42.status}`, lang)}
+    {side && ` · ${side}`}
+  </dd>
+  <dt>{t('dossier.factions', lang)}</dt>
+  <dd>{data.factions.map((faction) => t(`faction.${faction}`, lang)).join(', ')}</dd>
+</dl>
+<div class="summary">
+  <Content />
+</div>
+<h3>{t('dossier.sources', lang)}</h3>
+<ul>
+  {data.sources.map((source) => <li>{source}</li>)}
+</ul>
+{data.approximate && <p class="note">{t('dossier.approximate', lang)}</p>}
+
+<style>
+  h3 {
+    margin: var(--space-m) 0 var(--space-xs);
+    font-size: 0.875rem;
+  }
+
+  dl {
+    display: grid;
+    gap: var(--space-xs);
+    margin: 0;
+    font-size: 0.875rem;
+  }
+
+  dt {
+    margin-top: var(--space-xs);
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .summary {
+    line-height: 1.5;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: var(--space-m);
+    font-size: 0.875rem;
+  }
+
+  .note {
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+  }
+</style>

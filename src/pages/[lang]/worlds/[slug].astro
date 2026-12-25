@@ -1,6 +1,73 @@
 ---
-// Phase 4: static dossier pages. No worlds exist yet, so no paths are generated.
-export function getStaticPaths() {
-  return [];
+import { type CollectionEntry, getCollection } from 'astro:content';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import WorldDossier from '../../../components/WorldDossier.astro';
+import { format, type Lang, t } from '../../../i18n';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { excerpt } from '../../../seo/excerpt';
+import { mapPath, ogImagePath, pathsFor, worldPath } from '../../../seo/paths';
+
+export async function getStaticPaths() {
+  const worlds = await getCollection('worlds');
+  return worlds.map((world) => ({
+    params: { lang: world.data.lang, slug: world.data.slug },
+    props: { world },
+  }));
 }
+
+interface Props {
+  world: CollectionEntry<'worlds'>;
+}
+
+const { world } = Astro.props;
+const { data } = world;
+const lang: Lang = data.lang;
+const otherLang: Lang = lang === 'tr' ? 'en' : 'tr';
+const paths = pathsFor((pathLang) => worldPath(pathLang, data.slug));
+const showOnMap = `${mapPath(lang)}?world=${data.slug}`;
 ---
+
+<BaseLayout
+  lang={lang}
+  title={`${data.name} · ${t('site.title', lang)}`}
+  description={excerpt(world.body ?? '')}
+  paths={paths}
+  image={ogImagePath(lang, data.slug)}
+  imageAlt={format(t('og.world-alt', lang), { name: data.name })}
+>
+  <SiteHeader lang={lang} otherLangHref={paths[otherLang]} />
+  <main>
+    <article>
+      <h1>{data.name}</h1>
+      <a class="map-link" href={showOnMap}>{t('world.show-on-map', lang)}</a>
+      <WorldDossier lang={lang} world={world} />
+    </article>
+  </main>
+</BaseLayout>
+
+<style>
+  main {
+    flex: 1;
+    padding: var(--space-l) var(--space-m);
+  }
+
+  article {
+    max-width: 42rem;
+    margin: 0 auto;
+  }
+
+  h1 {
+    margin: 0 0 var(--space-s);
+    color: var(--color-accent);
+    font-size: 2.25rem;
+  }
+
+  .map-link {
+    display: inline-block;
+    margin-bottom: var(--space-m);
+  }
+
+  article :global(.summary) {
+    font-size: 1.0625rem;
+  }
+</style>

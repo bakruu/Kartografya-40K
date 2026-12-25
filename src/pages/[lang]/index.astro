@@ -2,31 +2,37 @@
 import { getCollection } from 'astro:content';
 import Dossier from '../../components/Dossier.astro';
 import GalaxyMap from '../../components/GalaxyMap.astro';
-import LangSwitch from '../../components/LangSwitch.astro';
 import Sidebar from '../../components/Sidebar.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
 import { type Lang, languages, t } from '../../i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { mapPath, ogImagePath, pathsFor } from '../../seo/paths';
 
 export function getStaticPaths() {
   return languages.map((lang) => ({ params: { lang } }));
 }
 
 const lang = Astro.params.lang as Lang;
+const paths = pathsFor(mapPath);
+const otherLang: Lang = lang === 'tr' ? 'en' : 'tr';
 const worlds = (await getCollection('worlds', ({ data }) => data.lang === lang)).sort((a, b) =>
   a.data.name.localeCompare(b.data.name, lang),
 );
 ---
 
-<BaseLayout lang={lang}>
-  <header>
-    <h1>{t('site.title', lang)}</h1>
-    <div class="actions">
-      <button type="button" class="toggle" data-sidebar-toggle aria-expanded="false" aria-controls="world-sidebar">
-        {t('sidebar.toggle', lang)}
-      </button>
-      <LangSwitch lang={lang} />
-    </div>
-  </header>
+<BaseLayout
+  lang={lang}
+  title={t('site.title', lang)}
+  description={t('site.description', lang)}
+  paths={paths}
+  image={ogImagePath(lang, null)}
+  imageAlt={t('site.description', lang)}
+>
+  <SiteHeader lang={lang} otherLangHref={paths[otherLang]} titleIsHeading>
+    <button type="button" class="toggle" data-sidebar-toggle aria-expanded="false" aria-controls="world-sidebar">
+      {t('sidebar.toggle', lang)}
+    </button>
+  </SiteHeader>
   <main>
     <Sidebar lang={lang} worlds={worlds} />
     <div class="stage">
@@ -56,27 +62,6 @@ const worlds = (await getCollection('worlds', ({ data }) => data.lang === lang))
     flex-direction: column;
     height: 100dvh;
     overflow: hidden;
-  }
-
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-m);
-    padding: var(--space-s) var(--space-m);
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-panel);
-  }
-
-  h1 {
-    margin: 0;
-    font-size: 1.25rem;
-  }
-
-  .actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-m);
   }
 
   .toggle {

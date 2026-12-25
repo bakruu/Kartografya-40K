@@ -82,8 +82,12 @@ Inspiration: cartographia40k.com. **Do not copy its code, data, text or assets.*
 │  ├─ pages/
 │  │  ├─ index.astro         # redirects to /tr/
 │  │  ├─ [lang]/index.astro  # the map
-│  │  └─ [lang]/worlds/[slug].astro   # static dossier page
+│  │  ├─ [lang]/worlds/[slug].astro   # static dossier page
+│  │  └─ sitemap.xml.ts, robots.txt.ts
+│  ├─ seo/                   # page paths, meta descriptions, sitemap builder
 │  └─ styles/
+├─ scripts/
+│  └─ og.ts                  # draws social cards into public/og/ (`pnpm og`)
 ├─ tests/
 │  ├─ unit/
 │  └─ e2e/
@@ -196,6 +200,7 @@ pnpm lint         # biome check
 pnpm typecheck    # astro check && tsc --noEmit
 pnpm test         # vitest
 pnpm test:e2e     # playwright
+pnpm og           # redraw social cards after world changes
 ```
 
 ## 13. Definition of done (every task)

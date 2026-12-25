@@ -19,6 +19,7 @@ Alanlar [src/content/schemas.ts](src/content/schemas.ts) dosyasında tanımlı. 
 1. `src/content/worlds/` altına iki dosya ekleyin: `<slug>.tr.md` ve `<slug>.en.md`.
 2. `lang` dışındaki tüm alanlar iki dosyada aynı olmalı.
 3. Özet en fazla yaklaşık 250 kelime olmalı ve `sources` alanında kaynak kitaplar listelenmeli.
+4. Sosyal medya kartlarını çizmek için `pnpm og` çalıştırın ve `public/og/` altındaki yeni görselleri de commit'leyin.
 
 ### PR açmadan önce
 
@@ -46,6 +47,7 @@ The fields are defined in [src/content/schemas.ts](src/content/schemas.ts). See 
 1. Add two files under `src/content/worlds/`: `<slug>.tr.md` and `<slug>.en.md`.
 2. Every field except `lang` must match in both files.
 3. Keep the summary to about 250 words at most, and list source books under `sources`.
+4. Run `pnpm og` to draw the social cards, and commit the new images under `public/og/`.
 
 ### Before opening a PR
 

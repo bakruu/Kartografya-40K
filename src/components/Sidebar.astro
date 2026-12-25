@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { type Lang, t } from '../i18n';
+import { worldPath } from '../seo/paths';
 import SearchBox from './SearchBox.astro';
 
 interface Props {
@@ -17,7 +18,7 @@ const { lang, worlds } = Astro.props;
     {
       worlds.map(({ data }) => (
         <li>
-          <a href={`?world=${data.slug}`} data-world-link={data.slug} data-world-name={data.name}>
+          <a href={worldPath(lang, data.slug)} data-world-link={data.slug} data-world-name={data.name}>
             <span class="name">{data.name}</span>
             <span class="kind">{t(`classification.${data.classification}`, lang)}</span>
           </a>

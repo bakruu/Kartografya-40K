@@ -3,10 +3,11 @@ import { type Lang, t } from '../i18n';
 
 interface Props {
   lang: Lang;
+  href: string;
 }
 
-const { lang } = Astro.props;
+const { lang, href } = Astro.props;
 const other: Lang = lang === 'tr' ? 'en' : 'tr';
 ---
 
-<a data-lang-switch href={`/${other}/`} hreflang={other} lang={other}>{t('lang.switch', lang)}</a>
+<a data-lang-switch href={href} hreflang={other} lang={other}>{t('lang.switch', lang)}</a>

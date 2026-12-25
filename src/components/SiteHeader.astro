@@ -1,0 +1,57 @@
+---
+import { type Lang, t } from '../i18n';
+import { mapPath } from '../seo/paths';
+import LangSwitch from './LangSwitch.astro';
+
+interface Props {
+  lang: Lang;
+  /** Where the language link goes: this page in the other language. */
+  otherLangHref: string;
+  /** The site title is the page's main heading on the map, and a link home elsewhere. */
+  titleIsHeading?: boolean;
+}
+
+const { lang, otherLangHref, titleIsHeading = false } = Astro.props;
+---
+
+<header>
+  {
+    titleIsHeading ? (
+      <h1 class="title">{t('site.title', lang)}</h1>
+    ) : (
+      <a class="title" href={mapPath(lang)}>
+        {t('site.title', lang)}
+      </a>
+    )
+  }
+  <div class="actions">
+    <slot />
+    <LangSwitch lang={lang} href={otherLangHref} />
+  </div>
+</header>
+
+<style>
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding: var(--space-s) var(--space-m);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-panel);
+  }
+
+  .title {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+  }
+</style>

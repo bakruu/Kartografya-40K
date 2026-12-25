@@ -37,6 +37,7 @@ pnpm dev
 | `pnpm typecheck` | `astro check` ve `tsc --noEmit`                                                 |
 | `pnpm test`      | Vitest birim testleri                                                           |
 | `pnpm test:e2e`  | Playwright duman testleri (ilk seferde `pnpm exec playwright install`) |
+| `pnpm og` | Dünya ekleyince sosyal medya kartlarını yeniden çizer |
 
 Katkıda bulunmak için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasını okuyun.
 
@@ -81,6 +82,7 @@ pnpm dev
 | `pnpm typecheck` | `astro check` and `tsc --noEmit`                                            |
 | `pnpm test`      | Vitest unit tests                                                           |
 | `pnpm test:e2e`  | Playwright smoke tests (first run: `pnpm exec playwright install`) |
+| `pnpm og` | Redraws social cards after adding a world |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
 
